@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  oracle-db:
+    image: gvenzl/oracle-free:latest
+    container_name: oracle-db
+    environment:
+      - ORACLE_PASSWORD=Password123
+      - APP_USER=financial_user
+      - APP_USER_PASSWORD=Password123
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+
+  ldap-server:
+    image: osixia/openldap:latest
+    container_name: ldap-server
+    environment:
+      - LDAP_ORGANISATION=Financial Inc
+      - LDAP_DOMAIN=financial.com
+      - LDAP_ADMIN_PASSWORD=adminpassword
+    ports:
+      - "389:389"
+      - "636:636"
+
+  financial-app:
+    build: .
+    container_name: financial-app
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:oracle:thin:@oracle-db:1521/FREEPDB1
+      - SPRING_DATASOURCE_USERNAME=financial_user
+      - SPRING_DATASOURCE_PASSWORD=Password123
+      - APP_AUTH_MODE=DATABASE
+      - APP_AUTH_LDAPURL=ldap://ldap-server:389
+    depends_on:
+      - oracle-db
+      - ldap-server
+
+volumes:
+  oracle-data:

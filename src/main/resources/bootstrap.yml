@@ -1,0 +1,4 @@
+spring:
+  cloud:
+    config:
+      enabled: false # Bootstrap context can use this to disable config fetch during local tests
